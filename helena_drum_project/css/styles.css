@@ -1,0 +1,283 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #07090d;
+  color: #ffffff;
+}
+
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #0b0e14;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+/* Falling Tiles Highway */
+.highway-wrap {
+  position: relative;
+  flex: 1 1 60%;
+  min-height: 260px;
+  background: linear-gradient(180deg, #07090d 0%, #111621 90%, #1c1917 100%);
+  overflow: hidden;
+}
+
+canvas#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.top-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  z-index: 20;
+}
+
+.top-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #4ade80, #ffffff);
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.hud-top {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hud-group {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+  color: #e0f2fe;
+  backdrop-filter: blur(6px);
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.1;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+
+.hud-btn:active {
+  transform: scale(0.93);
+}
+
+.hud-btn.active {
+  background: rgba(14, 165, 233, 0.35);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+}
+
+.score-center {
+  text-align: center;
+  line-height: 1.05;
+}
+
+.score-num {
+  font-size: clamp(26px, 6vw, 38px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.combo-text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fcd34d;
+  margin-top: 2px;
+}
+
+.section-pill {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #bae6fd;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Minimal Drum Deck — ONLY the 7 played drums */
+.drum-deck {
+  flex: 0 0 40%;
+  min-height: 190px;
+  background: linear-gradient(180deg, #1b1715 0%, #0f0d0c 100%);
+  border-top: 3px solid rgba(255, 255, 255, 0.9);
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pad-row {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+}
+
+.pad-row.top-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pad-row.bottom-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pad {
+  position: relative;
+  border-radius: 16px;
+  border: 2px solid var(--pad-color);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--pad-color) 28%, #111827) 0%, #0d111a 90%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 18px color-mix(in srgb, var(--pad-color) 20%, transparent);
+  transition: transform 0.045s ease, filter 0.06s ease, box-shadow 0.06s ease;
+}
+
+.pad.hit,
+.pad:active {
+  transform: scale(0.94);
+  filter: brightness(1.45);
+  box-shadow: 0 0 24px var(--pad-color), inset 0 0 22px var(--pad-color);
+}
+
+.pad-dot {
+  width: 28%;
+  max-width: 34px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--pad-color);
+  box-shadow: 0 0 14px var(--pad-color);
+  margin-bottom: 6px;
+}
+
+.pad-name {
+  font-size: clamp(10px, 2.5vw, 13px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+}
+
+.pad-key {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 2px;
+}
+
+/* Overlays */
+.overlay-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(7, 10, 16, 0.9);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.btn-primary {
+  padding: 12px 30px;
+  border-radius: 14px;
+  background: #38bdf8;
+  color: #082f49;
+  font-weight: 900;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.35);
+}
+
+.btn-primary:hover {
+  background: #7dd3fc;
+}
+
+.btn-secondary {
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-weight: 700;
+  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.sync-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.sync-row input[type="range"] {
+  flex: 1;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  width: 100%;
+  max-width: 260px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin: 14px 0 20px;
+  font-size: 13px;
+}

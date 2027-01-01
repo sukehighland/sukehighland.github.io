@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Helena Drum Tiles — 126 BPM</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Falling Tiles Area -->
+    <div class="highway-wrap">
+      <div class="top-progress"><div class="top-progress-fill" id="progressFill"></div></div>
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="hud-top">
+        <div class="hud-group">
+          <button id="pauseBtn" class="hud-btn" title="Jeda">⏸</button>
+          <button id="restartBtn" class="hud-btn" title="Ulang">↺</button>
+        </div>
+
+        <div class="score-center">
+          <div id="scoreDisplay" class="score-num">0</div>
+          <div id="comboBadge" class="combo-text hidden">0x COMBO</div>
+          <div id="sectionPill" class="section-pill">Helena · 126 BPM</div>
+        </div>
+
+        <div class="hud-group">
+          <button id="bpmBtn" class="hud-btn"><span id="bpmVal">100%</span></button>
+          <button id="autoBtn" class="hud-btn">AUTO <span id="autoState">OFF</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimal Drum Deck: ONLY the 7 played drums -->
+    <div class="drum-deck">
+      <div class="pad-row top-row">
+        <button type="button" class="pad" data-pad="crash" style="--pad-color:#ef4444;">
+          <span class="pad-dot"></span>
+          <span class="pad-name">CRASH</span>
+          <span class="pad-key">Q</span>
+        </button>
+        <button type="button" class="pad" data-pad="hh" style="--pad-color:#2563eb;">
+          <span class="pad-dot"></span>
+          <span class="pad-name">HI-HAT</span>
+          <span class="pad-key">A / J</span>
+        </button>
+        <button type="button" class="pad" data-pad="tom" style="--pad-color:#c084fc;">
+          <span class="pad-dot"></span>
+          <span class="pad-name">TOM</span>
+          <span class="pad-key">F</span>
+        </button>
+        <button type="button" class="pad" data-pad="ride" style="--pad-color:#f97316;">
+          <span class="pad-dot"></span>
+          <span class="pad-name">RIDE</span>
+          <span class="pad-key">L</span>
+        </button>
+      </div>
+
+      <div class="pad-row bottom-row">
+        <button type="button" class="pad" data-pad="kick" style="--pad-color:#facc15;">
+          <span class="pad-dot"></span>
+          <span class="pad-name">KICK</span>
+          <span class="pad-key">S / Spasi</span>
+        </button>
+        <button type="button" class="pad" data-pad="snare" style="--pad-color:#5eead4;">
+          <span class="pad-dot"></span>
+          <span class="pad-name">SNARE</span>
+          <span class="pad-key">D</span>
+        </button>
+        <button type="button" class="pad" data-pad="floor" style="--pad-color:#a855f7;">
+          <span class="pad-dot"></span>
+          <span class="pad-name">FLOOR</span>
+          <span class="pad-key">K</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Start / Pause Overlay -->
+    <div class="overlay-panel" id="startOverlay">
+      <div class="section-pill" style="margin-bottom:10px;">HELENA DRUMLESS · 126 BPM</div>
+      <h1 style="margin:0 0 6px; font-size:34px; font-weight:900;">HELENA</h1>
+      <p style="margin:0 0 18px; font-size:13px; color:#cbd5e1;">Hanya menampilkan 7 drum yang dimainkan &amp; tiles jatuh.</p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button id="playStartBtn" class="btn-primary">▶ MULAI MAIN</button>
+        <label class="btn-secondary">
+          Ganti MP3
+          <input id="audioFileInput" type="file" accept="audio/*" style="display:none;" />
+        </label>
+      </div>
+
+      <div class="sync-row">
+        <span>Sync:</span>
+        <input id="syncOffset" type="range" min="-250" max="250" step="10" value="0" />
+        <span id="offsetVal" style="width:52px; text-align:right; color:#7dd3fc; font-weight:800;">0 ms</span>
+      </div>
+      <p id="audioStatus" style="margin:12px 0 0; font-size:11px; color:#4ade80;">Audio bawaan siap (assets/helena_drumless.mp3)</p>
+    </div>
+
+    <!-- Results Overlay -->
+    <div class="overlay-panel hidden" id="resultOverlay">
+      <div style="font-size:11px; font-weight:800; color:#7dd3fc; text-transform:uppercase;">Selesai!</div>
+      <div id="rankDisplay" style="font-size:56px; font-weight:900; color:#facc15; line-height:1;">S</div>
+      <div id="finalScore" style="font-size:24px; font-weight:800; margin-top:4px;">0</div>
+
+      <div class="result-grid">
+        <span style="color:#94a3b8;">Akurasi</span><span id="resAcc" style="text-align:right; color:#4ade80; font-weight:800;">100%</span>
+        <span style="color:#94a3b8;">Max Combo</span><span id="resCombo" style="text-align:right; color:#fcd34d; font-weight:800;">0</span>
+        <span style="color:#67e8f9;">PERFECT</span><span id="resPerf" style="text-align:right; font-weight:800;">0</span>
+        <span style="color:#4ade80;">GREAT</span><span id="resGreat" style="text-align:right; font-weight:800;">0</span>
+        <span style="color:#fde047;">GOOD</span><span id="resGood" style="text-align:right; font-weight:800;">0</span>
+        <span style="color:#fb7185;">MISS</span><span id="resMiss" style="text-align:right; font-weight:800;">0</span>
+      </div>
+
+      <button id="playAgainBtn" class="btn-primary">↺ MAIN LAGI</button>
+    </div>
+  </div>
+
+  <audio id="songAudio" src="assets/helena_drumless.mp3" preload="auto"></audio>
+
+  <script src="js/chart.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
